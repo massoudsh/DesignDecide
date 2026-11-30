@@ -35,6 +35,8 @@ export interface CatalogProduct {
   vendor?: string;
   imageUrl?: string;
   sourceUrl?: string;
+  availability?: "in_stock" | "order";
+  leadTimeDays?: number;
 }
 
 export interface ScenarioItem {
@@ -51,6 +53,58 @@ export interface DesignScenario {
   description: string;
   items: ScenarioItem[];
   estimatedCostToman: number;
+}
+
+// تفکیک هزینه — «کالا» همان estimatedCostToman است و بقیه هزینه‌های اجرایی‌اند.
+export interface CostBreakdown {
+  goodsToman: number;
+  deliveryToman: number;
+  installationToman: number;
+  contingencyToman: number;
+  totalToman: number;
+}
+
+export type BudgetFitStatus = "unknown" | "within" | "over";
+
+export interface BudgetFit {
+  status: BudgetFitStatus;
+  budgetMaxToman?: number;
+  remainingToman?: number;
+  overByToman?: number;
+}
+
+export interface ProductAlternative {
+  product: CatalogProduct;
+  priceDeltaToman: number;
+}
+
+export interface ScenarioComparisonRow {
+  category: string;
+  pricesToman: Partial<Record<BudgetTier, number>>;
+}
+
+export interface ScenarioComparison {
+  rows: ScenarioComparisonRow[];
+  totalsToman: Partial<Record<BudgetTier, number>>;
+  recommendedTier: BudgetTier;
+  recommendationReason: "within_budget" | "cheapest_over_budget" | "balanced";
+}
+
+export interface ProcurementLine {
+  vendor: string;
+  category: string;
+  productName: string;
+  quantity: number;
+  unitPriceToman: number;
+  lineTotalToman: number;
+  leadTimeDays?: number;
+  availability?: CatalogProduct["availability"];
+}
+
+export interface ProcurementGroup {
+  vendor: string;
+  lines: ProcurementLine[];
+  subtotalToman: number;
 }
 
 export interface ScenarioGenerationInput {

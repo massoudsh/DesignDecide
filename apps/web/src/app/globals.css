@@ -9,3 +9,17 @@ html {
 body {
   font-family: "Vazirmatn", system-ui, sans-serif;
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    overflow: visible;
+  }
+}

@@ -2,6 +2,7 @@ import type { CatalogProduct } from "@/lib/types";
 
 // کاتالوگ seed فاز ۱ — نمونه‌ی محدود برای تست جریان تطبیق کالا و تخمین قیمت.
 // در فاز ۲ این داده باید از دیتابیس واقعی تأمین‌کنندگان (اتصال API فروشگاه‌ها) بیاید.
+// نام تأمین‌کنندگان عمداً «نمونه» است و ادعای دادهٔ واقعی بازار را ندارد.
 export const seedCatalog: CatalogProduct[] = [
   {
     id: "sofa-eco-1",
@@ -9,6 +10,9 @@ export const seedCatalog: CatalogProduct[] = [
     category: "مبلمان",
     tier: "ECONOMIC",
     priceToman: 8_500_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 21,
   },
   {
     id: "sofa-std-1",
@@ -16,6 +20,9 @@ export const seedCatalog: CatalogProduct[] = [
     category: "مبلمان",
     tier: "STANDARD",
     priceToman: 22_000_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 14,
   },
   {
     id: "sofa-prm-1",
@@ -23,6 +30,9 @@ export const seedCatalog: CatalogProduct[] = [
     category: "مبلمان",
     tier: "PREMIUM",
     priceToman: 65_000_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "order",
+    leadTimeDays: 45,
   },
   {
     id: "rug-eco-1",
@@ -30,6 +40,9 @@ export const seedCatalog: CatalogProduct[] = [
     category: "فرش",
     tier: "ECONOMIC",
     priceToman: 4_200_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 7,
   },
   {
     id: "rug-std-1",
@@ -37,6 +50,19 @@ export const seedCatalog: CatalogProduct[] = [
     category: "فرش",
     tier: "STANDARD",
     priceToman: 9_800_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 7,
+  },
+  {
+    id: "rug-prm-1",
+    name: "فرش دستباف ابریشم ۹ متری",
+    category: "فرش",
+    tier: "PREMIUM",
+    priceToman: 48_000_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "order",
+    leadTimeDays: 30,
   },
   {
     id: "light-eco-1",
@@ -44,6 +70,9 @@ export const seedCatalog: CatalogProduct[] = [
     category: "نورپردازی",
     tier: "ECONOMIC",
     priceToman: 1_200_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "in_stock",
+    leadTimeDays: 5,
   },
   {
     id: "light-std-1",
@@ -51,6 +80,19 @@ export const seedCatalog: CatalogProduct[] = [
     category: "نورپردازی",
     tier: "STANDARD",
     priceToman: 3_500_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "in_stock",
+    leadTimeDays: 7,
+  },
+  {
+    id: "light-prm-1",
+    name: "لوستر کریستال + نور مخفی",
+    category: "نورپردازی",
+    tier: "PREMIUM",
+    priceToman: 18_000_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "order",
+    leadTimeDays: 21,
   },
   {
     id: "curtain-eco-1",
@@ -58,6 +100,29 @@ export const seedCatalog: CatalogProduct[] = [
     category: "پرده",
     tier: "ECONOMIC",
     priceToman: 2_000_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "in_stock",
+    leadTimeDays: 5,
+  },
+  {
+    id: "curtain-std-1",
+    name: "پرده دولایه پارچه‌ای",
+    category: "پرده",
+    tier: "STANDARD",
+    priceToman: 4_800_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "in_stock",
+    leadTimeDays: 10,
+  },
+  {
+    id: "curtain-prm-1",
+    name: "پرده زبرا موتورایز",
+    category: "پرده",
+    tier: "PREMIUM",
+    priceToman: 14_000_000,
+    vendor: "نمونه — روشنایی و پرده",
+    availability: "order",
+    leadTimeDays: 21,
   },
   {
     id: "deco-eco-1",
@@ -65,6 +130,29 @@ export const seedCatalog: CatalogProduct[] = [
     category: "دکور",
     tier: "ECONOMIC",
     priceToman: 1_500_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 3,
+  },
+  {
+    id: "deco-std-1",
+    name: "پک دکور دیواری مدرن",
+    category: "دکور",
+    tier: "STANDARD",
+    priceToman: 3_200_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "in_stock",
+    leadTimeDays: 5,
+  },
+  {
+    id: "deco-prm-1",
+    name: "پک دکور هنری (تابلو اصل + گیاه)",
+    category: "دکور",
+    tier: "PREMIUM",
+    priceToman: 9_000_000,
+    vendor: "نمونه — خانه و مبلمان",
+    availability: "order",
+    leadTimeDays: 14,
   },
 ];
 

@@ -37,8 +37,8 @@ describe("catalog matching", () => {
 describe("scenario generation", () => {
   it.each([
     ["ECONOMIC", 17_400_000],
-    ["STANDARD", 35_300_000],
-    ["PREMIUM", 65_000_000],
+    ["STANDARD", 43_300_000],
+    ["PREMIUM", 154_000_000],
   ] as const)("builds a %s scenario with the catalog total", async (tier, total) => {
     const scenario = await generateScenario({
       ...baseInput,
@@ -47,7 +47,7 @@ describe("scenario generation", () => {
 
     expect(scenario.tier).toBe(tier);
     expect(scenario.title).toContain("پذیرایی");
-    expect(scenario.items).toHaveLength(tier === "ECONOMIC" ? 5 : tier === "STANDARD" ? 3 : 1);
+    expect(scenario.items).toHaveLength(5);
     expect(scenario.estimatedCostToman).toBe(total);
   });
 

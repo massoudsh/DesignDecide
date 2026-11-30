@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import type { BudgetTier, DesignScenario } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { ShoppingList } from "@/components/shopping-list";
+import { ScenarioCard } from "@/components/scenario-card";
+import { ScenarioComparison } from "@/components/scenario-comparison";
+import { compareScenarios } from "@/lib/pricing";
+import type {
+  BudgetTier,
+  CatalogProduct,
+  DesignScenario,
+} from "@/lib/types";
 
 const tiers: Array<{ id: BudgetTier; label: string }> = [
   { id: "ECONOMIC", label: "اقتصادی" },
@@ -27,10 +35,30 @@ export default function HomePage() {
   const [images, setImages] = useState<FileList | null>(null);
   const [spaceSaved, setSpaceSaved] = useState(false);
   const [spaceError, setSpaceError] = useState("");
+  const [catalog, setCatalog] = useState<CatalogProduct[]>([]);
   const [scenarios, setScenarios] = useState<DesignScenario[]>([]);
   const [loading, setLoading] = useState(false);
   const [generationStage, setGenerationStage] = useState("");
   const [error, setError] = useState("");
+
+  const budgetMaxToman = Number(budgetMax) || undefined;
+  const comparison =
+    scenarios.length > 0 ? compareScenarios(scenarios, budgetMaxToman) : null;
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/catalog")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data?.products) setCatalog(data.products as CatalogProduct[]);
+      })
+      .catch(() => {
+        // کاتالوگ فقط برای پیشنهاد جایگزین است؛ نبودش تولید سناریو را متوقف نمی‌کند.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function saveSpace() {
     setSpaceError("");
@@ -68,7 +96,7 @@ export default function HomePage() {
               preference: {
                 styleTags: [style],
                 budgetTier: id,
-                budgetMaxToman: Number(budgetMax) || undefined,
+                budgetMaxToman,
                 mustKeep: mustKeep.split(/[,،]/).map((item) => item.trim()).filter(Boolean),
                 notes: notes || undefined,
               },
@@ -114,7 +142,7 @@ export default function HomePage() {
 
       <section className="relative mx-auto grid max-w-7xl gap-12 px-6 pb-16 pt-12 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-10 lg:pt-20">
         <div><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/70 px-4 py-2 text-xs font-bold text-teal-700 shadow-sm backdrop-blur"><span className="h-2 w-2 rounded-full bg-teal-400" /> سناریوی مناسب فضای شما</div><h1 className="max-w-2xl text-5xl font-black leading-[1.15] tracking-tight md:text-7xl">فضایت را<br /><span className="text-teal-600">تصمیم‌پذیر</span> کن.</h1><p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">با چند انتخاب ساده، سه مسیر طراحی قابل اجرا و قابل قیمت‌گذاری برای فضای ایرانی‌ات بساز.</p></div>
-        <div className="rounded-[2rem] border border-white bg-white/90 p-6 shadow-2xl shadow-slate-200/80 backdrop-blur-xl md:p-8">
+        <div className="no-print rounded-[2rem] border border-white bg-white/90 p-6 shadow-2xl shadow-slate-200/80 backdrop-blur-xl md:p-8">
           <div className="mb-7 flex items-center justify-between"><div><h2 className="text-xl font-black">فضای شما</h2><p className="mt-1 text-sm text-slate-500">بریف کوتاه طراحی را کامل کن</p></div><span className="text-2xl text-teal-500">+</span></div>
           <div className="space-y-5">
             <label className="block text-sm font-bold">نوع فضا<input value={roomType} onChange={(e) => setRoomType(e.target.value)} className={inputClass} /></label>
@@ -132,8 +160,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {scenarios.length > 0 && <section className="relative mx-auto max-w-7xl px-6 pb-20 lg:px-10"><div className="mb-7 flex items-end justify-between"><div><p className="mb-2 text-sm font-bold text-teal-600">پیشنهادهای طرح‌یار</p><h2 className="text-3xl font-black">سه مسیر برای مقایسه</h2></div><span className="hidden text-sm text-slate-500 sm:block">قیمت‌ها تخمینی و بر پایه کاتالوگ نمونه‌اند</span></div><div className="grid gap-5 lg:grid-cols-3">{scenarios.map((scenario, index) => <article key={`${scenario.tier}-${index}`} className={`rounded-[1.75rem] border bg-white p-6 shadow-lg shadow-slate-200/50 ${index === 1 ? "border-teal-300 ring-2 ring-teal-100" : "border-slate-100"}`}><div className="mb-6 flex items-start justify-between"><div><span className="text-xs font-bold text-slate-400">مسیر {index + 1}</span><h3 className="mt-1 text-xl font-black">{tiers.find((tier) => tier.id === scenario.tier)?.label}</h3></div><span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">{scenario.items.length} آیتم</span></div><p className="mb-6 text-sm leading-7 text-slate-500">{scenario.description}</p><div className="space-y-3 border-y border-slate-100 py-4">{scenario.items.map((item) => <div key={`${item.category}-${item.label}`} className="flex items-center justify-between gap-4 text-sm"><span className="text-slate-500">{item.category}</span><strong className="text-left">{item.product?.name ?? item.label}</strong></div>)}</div><div className="mt-5 flex items-end justify-between"><span className="text-xs text-slate-400">برآورد کل</span><strong className="text-xl">{scenario.estimatedCostToman.toLocaleString("fa-IR")} <small className="text-xs font-normal text-slate-400">تومان</small></strong></div></article>)}</div></section>}
-      <section className="relative mx-auto max-w-7xl px-6 pb-16 lg:px-10"><div className="rounded-[2rem] bg-slate-950 p-7 text-white md:flex md:items-center md:justify-between md:p-10"><div><p className="text-sm font-bold text-teal-300">در جریان ادامه مسیر باشید</p><h2 className="mt-2 text-2xl font-black">نسخهٔ کامل طرح‌یار را زودتر ببینید</h2></div>{waitlistJoined ? <p className="mt-5 font-bold text-teal-300 md:mt-0">ایمیل شما ثبت شد.</p> : <form className="mt-5 flex gap-2 md:mt-0" onSubmit={joinWaitlist}><input type="email" required value={waitlistEmail} onChange={(e) => setWaitlistEmail(e.target.value)} placeholder="ایمیل شما" className="w-full rounded-xl bg-white/10 px-4 py-3 text-white outline-none ring-teal-400 placeholder:text-slate-400 focus:ring-2 md:w-64" /><button className="rounded-xl bg-teal-400 px-4 py-3 font-bold text-slate-950 transition hover:bg-teal-300">عضویت</button></form>}</div>{waitlistError && <p role="alert" className="mt-3 text-sm text-rose-600">{waitlistError}</p>}</section>
+      {scenarios.length > 0 && comparison && (
+        <section className="relative mx-auto max-w-7xl px-6 pb-20 lg:px-10">
+          <div className="mb-7 flex items-end justify-between">
+            <div>
+              <p className="mb-2 text-sm font-bold text-teal-600">پیشنهادهای طرح‌یار</p>
+              <h2 className="text-3xl font-black">سه مسیر برای مقایسه</h2>
+            </div>
+            <span className="hidden text-sm text-slate-500 sm:block">قیمت‌ها تخمینی و بر پایه کاتالوگ نمونه‌اند</span>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-3">
+            {scenarios.map((scenario, index) => (
+              <ScenarioCard
+                key={scenario.tier}
+                scenario={scenario}
+                catalog={catalog}
+                budgetMaxToman={budgetMaxToman}
+                isRecommended={scenario.tier === comparison.recommendedTier}
+                index={index}
+              />
+            ))}
+          </div>
+
+          <div className="mt-6 grid gap-5 lg:grid-cols-2">
+            <ScenarioComparison scenarios={scenarios} budgetMaxToman={budgetMaxToman} />
+            <ShoppingList
+              key={comparison.recommendedTier}
+              scenarios={scenarios}
+              recommendedTier={comparison.recommendedTier}
+            />
+          </div>
+        </section>
+      )}
+
+      <section className="no-print relative mx-auto max-w-7xl px-6 pb-16 lg:px-10"><div className="rounded-[2rem] bg-slate-950 p-7 text-white md:flex md:items-center md:justify-between md:p-10"><div><p className="text-sm font-bold text-teal-300">در جریان ادامه مسیر باشید</p><h2 className="mt-2 text-2xl font-black">نسخهٔ کامل طرح‌یار را زودتر ببینید</h2></div>{waitlistJoined ? <p className="mt-5 font-bold text-teal-300 md:mt-0">ایمیل شما ثبت شد.</p> : <form className="mt-5 flex gap-2 md:mt-0" onSubmit={joinWaitlist}><input type="email" required value={waitlistEmail} onChange={(e) => setWaitlistEmail(e.target.value)} placeholder="ایمیل شما" className="w-full rounded-xl bg-white/10 px-4 py-3 text-white outline-none ring-teal-400 placeholder:text-slate-400 focus:ring-2 md:w-64" /><button className="rounded-xl bg-teal-400 px-4 py-3 font-bold text-slate-950 transition hover:bg-teal-300">عضویت</button></form>}</div>{waitlistError && <p role="alert" className="mt-3 text-sm text-rose-600">{waitlistError}</p>}</section>
     </main>
   );
 }
