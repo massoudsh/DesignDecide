@@ -1,62 +1,93 @@
 import type {
+  BudgetTier,
+  CatalogProduct,
   DesignScenario,
   ScenarioGenerationInput,
   ScenarioItem,
 } from "@/lib/types";
-import { findProductsByCategory } from "@/lib/catalog/seed-data";
+import { seedCatalog } from "@/lib/catalog/seed-data";
+import { goodsTotalToman } from "@/lib/pricing";
+
+const CATEGORIES = ["مبلمان", "فرش", "نورپردازی", "پرده", "دکور"] as const;
+
+const tierLabel: Record<BudgetTier, string> = {
+  ECONOMIC: "اقتصادی",
+  STANDARD: "استاندارد",
+  PREMIUM: "پریمیوم",
+};
+
+/** امتیاز سبک: کالاهایی که سبک کاربر را پوشش می‌دهند مقدم‌اند. */
+function styleScore(product: CatalogProduct, styleTags: string[]): number {
+  if (styleTags.length === 0 || !product.styles) return 0;
+  return styleTags.some((tag) =>
+    product.styles?.some((style) => style.includes(tag) || tag.includes(style))
+  )
+    ? 1
+    : 0;
+}
+
+function pickProduct(
+  category: string,
+  tier: BudgetTier,
+  styleTags: string[]
+): CatalogProduct | undefined {
+  const candidates = seedCatalog.filter(
+    (product) => product.category === category && product.tier === tier
+  );
+  return [...candidates].sort(
+    (a, b) =>
+      styleScore(b, styleTags) - styleScore(a, styleTags) || a.priceToman - b.priceToman
+  )[0];
+}
 
 /**
- * موتور تولید سناریوی طراحی — قلب "design decisioning".
- * فاز ۱: پیاده‌سازی حداقلی مبتنی بر قوانین ساده (rule-based) روی کاتالوگ seed،
- * فقط برای تیر بودجه‌ی انتخاب‌شده‌ی کاربر — تا جریان end-to-end (فضا -> سناریو ->
- * تخمین قیمت) قابل تست باشد.
+ * موتور تولید سناریوی طراحی برای یک تیر بودجه.
+ * انتخاب کالا بر اساس تیر و سبک انجام می‌شود، وسایل «حفظ‌شدنی» بدون قیمت
+ * در سناریو می‌مانند، و عبور از سقف بودجه در توصیف گزارش می‌شود.
  *
- * TODO(phase-1): جایگزینی بخش انتخاب آیتم با یک LLM که با توجه به roomType،
- * preference.styleTags و photoAnalyses، توصیف و ترکیب آیتم را تولید کند
- * (نه فقط انتخاب ثابت از کاتالوگ).
+ * TODO(phase-2): جایگزینی انتخاب با LLM برای ترکیب‌بندی خلاقانه و چیدمان.
  */
 export async function generateScenario(
   input: ScenarioGenerationInput
 ): Promise<DesignScenario> {
   const { preference } = input;
-  const categories = ["مبلمان", "فرش", "نورپردازی", "پرده", "دکور"];
+  const tier = preference.budgetTier;
 
-  const items = categories
-    .map((category): ScenarioItem | null => {
-      const candidates = findProductsByCategory(category, preference.budgetTier);
-      const product = candidates[0];
-      if (!product) return null;
-      return {
-        category,
-        label: product.name,
-        quantity: 1,
-        product,
-      } satisfies ScenarioItem;
-    })
-    .filter((x): x is ScenarioItem => x !== null);
+  const items = CATEGORIES.map((category): ScenarioItem | null => {
+    const product = pickProduct(category, tier, preference.styleTags);
+    if (!product) return null;
+    return { category, label: product.name, quantity: 1, product };
+  }).filter((item): item is ScenarioItem => item !== null);
 
-  const estimatedCostToman = items.reduce(
-    (sum, item) => sum + (item.product?.priceToman ?? 0) * item.quantity,
-    0
-  );
+  for (const kept of preference.mustKeep) {
+    items.push({
+      category: "حفظ‌شده",
+      label: kept,
+      quantity: 1,
+      preserved: true,
+      notes: "این وسیله حفظ می‌شود و در برآورد هزینه خرید لحاظ نشده است.",
+    });
+  }
+
+  const estimatedCostToman = goodsTotalToman(items);
+  const photoHint = input.photoAnalyses[0];
+
+  const description = [
+    `ترکیب ${tierLabel[tier]} با تمرکز بر ${preference.styleTags.join("، ") || "سبک انتخابی"}.`,
+    input.areaSqm ? `برای حدود ${Math.round(input.areaSqm)} متر مربع.` : "",
+    photoHint?.issues.length ? `نکتهٔ تحلیل عکس: ${photoHint.issues[0]}` : "",
+    preference.budgetMaxToman && estimatedCostToman > preference.budgetMaxToman
+      ? "این مسیر از سقف بودجه عبور می‌کند؛ جایگزین‌های ارزان‌تر را ببینید."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return {
-    tier: preference.budgetTier,
-    title: `سناریوی ${tierLabel(preference.budgetTier)} برای ${input.roomType}`,
-    description:
-      "این سناریو به‌صورت خودکار و بر پایه‌ی کاتالوگ نمونه ساخته شده — در فاز ۱ باید با موتور LLM جایگزین شود.",
+    tier,
+    title: `سناریوی ${tierLabel[tier]} برای ${input.roomType}`,
+    description,
     items,
     estimatedCostToman,
   };
-}
-
-function tierLabel(tier: ScenarioGenerationInput["preference"]["budgetTier"]) {
-  switch (tier) {
-    case "ECONOMIC":
-      return "اقتصادی";
-    case "STANDARD":
-      return "استاندارد";
-    case "PREMIUM":
-      return "پریمیوم";
-  }
 }

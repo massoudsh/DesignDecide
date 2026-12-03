@@ -169,6 +169,8 @@ export function buildProcurementList(
       lineTotalToman: unitPriceToman * item.quantity,
       leadTimeDays: item.product?.leadTimeDays,
       availability: item.product?.availability,
+      stockCity: item.product?.stockCity,
+      priceUpdatedAt: item.product?.priceUpdatedAt,
     };
     groups.set(vendor, [...(groups.get(vendor) ?? []), line]);
   }

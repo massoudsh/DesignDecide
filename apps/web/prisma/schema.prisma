@@ -46,9 +46,9 @@ enum UserRole {
 
 // یک فضای فیزیکی که کاربر برای طراحی ثبت می‌کند (مثلاً هال، اتاق خواب)
 model Space {
-  id         String      @id @default(cuid())
+  id         String          @id @default(cuid())
   userId     String
-  user       User        @relation(fields: [userId], references: [id])
+  user       User            @relation(fields: [userId], references: [id])
   title      String
   roomType   String // living_room, bedroom, kitchen, ...
   usage      SpaceUsage
@@ -56,7 +56,11 @@ model Space {
   photos     Photo[]
   preference Preference?
   scenarios  Scenario[]
-  createdAt  DateTime    @default(now())
+  quotes     SupplierQuote[]
+  shareToken String          @unique @default(cuid())
+  widthM     Float?
+  lengthM    Float?
+  createdAt  DateTime        @default(now())
 }
 
 model Photo {
@@ -93,6 +97,7 @@ model Scenario {
   estimatedCost Int? // تومان، مجموع آیتم‌های تطبیق‌یافته
   items         ScenarioItem[]
   versions      ScenarioVersion[]
+  renders       ScenarioRender[]
   createdAt     DateTime          @default(now())
 }
 
@@ -119,18 +124,51 @@ model ScenarioItem {
   product    Product? @relation(fields: [productId], references: [id])
   quantity   Int      @default(1)
   notes      String?
+  preserved  Boolean  @default(false)
+  approved   Boolean  @default(false)
 }
 
 // کاتالوگ کالای واقعی بازار ایران (seed اولیه در فاز ۱، بعداً اتصال به تأمین‌کننده واقعی)
 model Product {
-  id            String         @id @default(cuid())
-  name          String
-  category      String
-  tier          BudgetTier
-  priceToman    Int
-  vendor        String?
-  imageUrl      String?
-  sourceUrl     String?
-  scenarioItems ScenarioItem[]
-  createdAt     DateTime       @default(now())
+  id             String         @id @default(cuid())
+  name           String
+  category       String
+  tier           BudgetTier
+  priceToman     Int
+  vendor         String?
+  imageUrl       String?
+  sourceUrl      String?
+  stockCity      String?
+  priceUpdatedAt DateTime?
+  styles         String[]
+  widthCm        Int?
+  depthCm        Int?
+  scenarioItems  ScenarioItem[]
+  createdAt      DateTime       @default(now())
+}
+
+// تصویر رندرشدهٔ یک سناریو (فاز ۲ — نمای بصری). provider مشخص می‌کند چه چیزی ساخته شده.
+model ScenarioRender {
+  id         String   @id @default(cuid())
+  scenarioId String
+  scenario   Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  url        String
+  provider   String
+  createdAt  DateTime @default(now())
+
+  @@index([scenarioId, createdAt])
+}
+
+// درخواست استعلام قیمت از تأمین‌کننده — پل بین فهرست خرید و خرید واقعی.
+model SupplierQuote {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  vendor    String
+  contact   String
+  note      String?
+  status    String   @default("requested")
+  createdAt DateTime @default(now())
+
+  @@index([spaceId, createdAt])
 }

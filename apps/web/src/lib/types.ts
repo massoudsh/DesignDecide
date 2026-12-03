@@ -16,6 +16,8 @@ export interface SpacePhotoAnalysis {
   lightingCondition: "low" | "medium" | "high";
   existingItems: string[];
   issues: string[]; // مشکلات تشخیص‌داده‌شده (نور کم، شلوغی، چیدمان ضعیف و ...)
+  /** منبع تحلیل؛ heuristic یعنی مدل بینایی در دسترس نبوده است. */
+  source?: "vision" | "heuristic";
 }
 
 export interface TastePreference {
@@ -37,6 +39,11 @@ export interface CatalogProduct {
   sourceUrl?: string;
   availability?: "in_stock" | "order";
   leadTimeDays?: number;
+  stockCity?: string;
+  priceUpdatedAt?: string; // ISO date — تاریخ آخرین به‌روزرسانی قیمت
+  styles?: string[]; // سبک‌هایی که این کالا با آن‌ها هم‌خوان است
+  widthCm?: number; // ردپای کالا برای بررسی چیدمان
+  depthCm?: number;
 }
 
 export interface ScenarioItem {
@@ -45,6 +52,8 @@ export interface ScenarioItem {
   quantity: number;
   product?: CatalogProduct;
   notes?: string;
+  /** آیتمی که کاربر خواسته حفظ شود؛ قیمت خرید ندارد. */
+  preserved?: boolean;
 }
 
 export interface DesignScenario {
@@ -53,6 +62,14 @@ export interface DesignScenario {
   description: string;
   items: ScenarioItem[];
   estimatedCostToman: number;
+}
+
+export interface ScenarioGenerationInput {
+  roomType: string;
+  usage: SpaceUsage;
+  areaSqm?: number;
+  photoAnalyses: SpacePhotoAnalysis[];
+  preference: TastePreference;
 }
 
 // تفکیک هزینه — «کالا» همان estimatedCostToman است و بقیه هزینه‌های اجرایی‌اند.
@@ -99,6 +116,8 @@ export interface ProcurementLine {
   lineTotalToman: number;
   leadTimeDays?: number;
   availability?: CatalogProduct["availability"];
+  stockCity?: string;
+  priceUpdatedAt?: string;
 }
 
 export interface ProcurementGroup {
@@ -107,10 +126,63 @@ export interface ProcurementGroup {
   subtotalToman: number;
 }
 
-export interface ScenarioGenerationInput {
+// ---------- نمای طراحی ذخیره‌شده (share / workspace) ----------
+
+export interface ScenarioRenderView {
+  url: string;
+  provider: string;
+  createdAt: string;
+}
+
+export interface ScenarioItemView {
+  id: string;
+  category: string;
+  label: string;
+  quantity: number;
+  unitPriceToman: number;
+  approved: boolean;
+  preserved: boolean;
+  widthCm?: number | null;
+  depthCm?: number | null;
+  notes?: string | null;
+  productId?: string | null;
+}
+
+export interface ScenarioView {
+  id: string;
+  tier: BudgetTier;
+  title: string;
+  description: string;
+  estimatedCostToman: number;
+  items: ScenarioItemView[];
+  renders: ScenarioRenderView[];
+  versionCount: number;
+}
+
+export interface SupplierQuoteView {
+  id: string;
+  vendor: string;
+  contact: string;
+  note?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface DesignView {
+  spaceId: string;
+  shareToken: string;
+  title: string;
   roomType: string;
   usage: SpaceUsage;
-  areaSqm?: number;
-  photoAnalyses: SpacePhotoAnalysis[];
-  preference: TastePreference;
+  areaSqm?: number | null;
+  widthM?: number | null;
+  lengthM?: number | null;
+  styleTags: string[];
+  budgetMaxToman?: number | null;
+  mustKeep: string[];
+  notes?: string | null;
+  scenarios: ScenarioView[];
+  quotes: SupplierQuoteView[];
+  photoCount: number;
+  warnings: string[];
 }
