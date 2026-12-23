@@ -187,17 +187,17 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
   }
 
   if (!selected || !breakdown || !comparison) {
-    return <p className="text-sm text-slate-500">برای این طراحی سناریویی ثبت نشده است.</p>;
+    return <p className="text-sm text-ink/60">برای این طراحی سناریویی ثبت نشده است.</p>;
   }
 
   return (
     <div className="space-y-8">
-      <header className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+      <header className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold text-teal-600">{design.roomType} · {design.title}</p>
+            <p className="text-xs font-bold text-tile-600">{design.roomType} · {design.title}</p>
             <h1 className="mt-1 text-2xl font-black">نمای تصمیم طراحی</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink/60">
               سبک: {design.styleTags.join("، ") || "—"}
               {design.areaSqm ? ` · ${toman(Math.round(design.areaSqm))} متر مربع` : ""}
               {design.widthM && design.lengthM ? ` · ${design.widthM}×${design.lengthM} متر` : ""}
@@ -207,7 +207,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
             <button
               type="button"
               onClick={copyShareLink}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-300 hover:text-teal-700"
+              className="rounded-xl border border-ink/15 px-4 py-2 text-xs font-bold text-ink-soft transition hover:border-tile-300 hover:text-tile-700"
             >
               {copied ? "لینک کپی شد" : "کپی لینک اشتراک"}
             </button>
@@ -229,8 +229,8 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
             aria-pressed={scenario.tier === selectedTier}
             className={`rounded-full px-4 py-2 text-xs font-bold transition ${
               scenario.tier === selectedTier
-                ? "bg-teal-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-tile-600 text-white"
+                : "bg-white text-ink-soft hover:bg-plaster-200"
             }`}
           >
             {tierLabels[scenario.tier]}
@@ -240,7 +240,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+        <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
           <h2 className="text-lg font-black">پیش‌نمایش نقشه</h2>
           {/* رندر یک SVG درون‌خطی (data URI) است؛ بهینه‌سازی next/image کاربرد ندارد. */}
           {selected.renders[0] ? (
@@ -248,12 +248,12 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
             <img
               src={selected.renders[0].url}
               alt={`نقشهٔ شماتیک ${tierLabels[selected.tier]}`}
-              className="mt-4 w-full rounded-xl border border-slate-100"
+              className="mt-4 w-full rounded-xl border border-ink/10"
             />
           ) : (
-            <p className="mt-4 text-sm text-slate-500">پیش‌نمایشی ثبت نشده است.</p>
+            <p className="mt-4 text-sm text-ink/60">پیش‌نمایشی ثبت نشده است.</p>
           )}
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-ink/45">
             نقشهٔ شماتیک بر اساس ابعاد اتاق و ردپای کالاها؛ جایگزین رندر فوتورئال نیست.
           </p>
           {layout && (
@@ -263,7 +263,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
                   ? "bg-rose-50 text-rose-700"
                   : layout.status === "tight"
                     ? "bg-amber-50 text-amber-800"
-                    : "bg-teal-50 text-teal-800"
+                    : "bg-tile-50 text-tile-800"
               }`}
             >
               {layout.message}
@@ -271,19 +271,19 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
           )}
         </section>
 
-        <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+        <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
           <h2 className="text-lg font-black">هزینهٔ {tierLabels[selected.tier]}</h2>
           <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between text-slate-500"><dt>کالا</dt><dd>{toman(breakdown.goodsToman)}</dd></div>
-            <div className="flex justify-between text-slate-500"><dt>حمل</dt><dd>{toman(breakdown.deliveryToman)}</dd></div>
-            <div className="flex justify-between text-slate-500"><dt>نصب</dt><dd>{toman(breakdown.installationToman)}</dd></div>
-            <div className="flex justify-between text-slate-500"><dt>ذخیرهٔ احتیاطی</dt><dd>{toman(breakdown.contingencyToman)}</dd></div>
-            <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black">
+            <div className="flex justify-between text-ink/60"><dt>کالا</dt><dd>{toman(breakdown.goodsToman)}</dd></div>
+            <div className="flex justify-between text-ink/60"><dt>حمل</dt><dd>{toman(breakdown.deliveryToman)}</dd></div>
+            <div className="flex justify-between text-ink/60"><dt>نصب</dt><dd>{toman(breakdown.installationToman)}</dd></div>
+            <div className="flex justify-between text-ink/60"><dt>ذخیرهٔ احتیاطی</dt><dd>{toman(breakdown.contingencyToman)}</dd></div>
+            <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-black">
               <dt>جمع با خدمات</dt><dd>{toman(breakdown.totalToman)}</dd>
             </div>
           </dl>
           {fit?.status === "within" && (
-            <p className="mt-3 rounded-xl bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800">
+            <p className="mt-3 rounded-xl bg-tile-50 px-3 py-2 text-xs font-bold text-tile-800">
               {toman(fit.remainingToman ?? 0)} تومان از بودجه باقی است.
             </p>
           )}
@@ -292,20 +292,20 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
               {toman(fit.overByToman ?? 0)} تومان بیش از بودجه.
             </p>
           )}
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-ink/45">
             {approvedCount} از {selected.items.length} آیتم تأیید شده · {selected.versionCount} نسخه
           </p>
         </section>
       </div>
 
-      <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+      <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
         <h2 className="text-lg font-black">اقلام و تأیید</h2>
-        <ul className="mt-4 divide-y divide-slate-100">
+        <ul className="mt-4 divide-y divide-ink/10">
           {selected.items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
                 <p className="text-sm font-bold">{item.label}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-ink/45">
                   {item.category} · {item.quantity} عدد
                   {item.preserved ? " · حفظ‌شده" : ` · ${toman(item.unitPriceToman)} تومان`}
                 </p>
@@ -314,7 +314,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
                   const alternatives = product ? findAlternatives(product, catalog, 2) : [];
                   if (alternatives.length === 0) return null;
                   return (
-                    <p className="mt-1 text-xs text-teal-700">
+                    <p className="mt-1 text-xs text-tile-700">
                       جایگزین: {alternatives.map((alt) =>
                         `${alt.product.name} (${alt.priceDeltaToman > 0 ? "+" : "−"}${toman(Math.abs(alt.priceDeltaToman))})`
                       ).join("، ")}
@@ -323,19 +323,19 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
                 })()}
               </div>
               {!readOnly && (
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+                <label className="flex items-center gap-2 text-xs font-bold text-ink-soft">
                   <input
                     type="checkbox"
                     checked={item.approved}
                     disabled={busy}
                     onChange={(event) => toggleApproval(item.id, event.target.checked)}
-                    className="h-4 w-4 accent-teal-600"
+                    className="h-4 w-4 accent-tile-600"
                   />
                   تأیید
                 </label>
               )}
               {readOnly && item.approved && (
-                <span className="rounded-full bg-teal-50 px-2 py-1 text-xs font-bold text-teal-700">تأییدشده</span>
+                <span className="rounded-full bg-tile-50 px-2 py-1 text-xs font-bold text-tile-700">تأییدشده</span>
               )}
             </li>
           ))}
@@ -343,9 +343,9 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
       </section>
 
       {!readOnly && (
-        <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+        <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
           <h2 className="text-lg font-black">تغییر با دستور</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink/60">
             مثلاً «مبل را ارزان‌تر کن»، «فرش را حذف کن»، «تعداد چراغ را ۲ کن».
           </p>
           <form onSubmit={refine} className="mt-3 flex flex-wrap gap-2">
@@ -353,17 +353,17 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
               value={instruction}
               onChange={(event) => setInstruction(event.target.value)}
               placeholder="دستور تغییر را بنویسید"
-              className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+              className="min-w-0 flex-1 rounded-xl border border-ink/15 px-4 py-3 text-sm outline-none focus:border-tile-400 focus:ring-4 focus:ring-tile-100"
             />
             <button
               type="submit"
               disabled={busy || !instruction.trim()}
-              className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-700 disabled:opacity-50"
+              className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-tile-700 disabled:opacity-50"
             >
               اعمال
             </button>
           </form>
-          {message && <p className="mt-3 text-sm font-bold text-teal-800">{message}</p>}
+          {message && <p className="mt-3 text-sm font-bold text-tile-800">{message}</p>}
           {error && <p role="alert" className="mt-3 text-sm font-medium text-rose-600">{error}</p>}
         </section>
       )}
@@ -373,7 +373,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
           scenarios={design.scenarios.map(scenarioAsDesign)}
           recommendedTier={comparison.recommendedTier}
         />
-        <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+        <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
           <h2 className="text-lg font-black">استعلام از تأمین‌کننده</h2>
           {!readOnly ? (
             <form onSubmit={requestQuote} className="mt-4 space-y-3">
@@ -382,54 +382,54 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
                 onChange={(event) => setQuoteVendor(event.target.value)}
                 placeholder="نام تأمین‌کننده"
                 required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+                className="w-full rounded-xl border border-ink/15 px-4 py-3 text-sm outline-none focus:border-tile-400 focus:ring-4 focus:ring-tile-100"
               />
               <input
                 value={quoteContact}
                 onChange={(event) => setQuoteContact(event.target.value)}
                 placeholder="راه تماس (تلفن یا ایمیل)"
                 required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+                className="w-full rounded-xl border border-ink/15 px-4 py-3 text-sm outline-none focus:border-tile-400 focus:ring-4 focus:ring-tile-100"
               />
               <textarea
                 value={quoteNote}
                 onChange={(event) => setQuoteNote(event.target.value)}
                 placeholder="توضیح اختیاری"
                 rows={2}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+                className="w-full rounded-xl border border-ink/15 px-4 py-3 text-sm outline-none focus:border-tile-400 focus:ring-4 focus:ring-tile-100"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-700 disabled:opacity-50"
+                className="w-full rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-tile-700 disabled:opacity-50"
               >
                 ثبت درخواست استعلام
               </button>
             </form>
           ) : (
-            <p className="mt-2 text-sm text-slate-500">درخواست استعلام فقط از طرف صاحب طراحی ثبت می‌شود.</p>
+            <p className="mt-2 text-sm text-ink/60">درخواست استعلام فقط از طرف صاحب طراحی ثبت می‌شود.</p>
           )}
 
           <ul className="mt-5 space-y-2">
             {design.quotes.length === 0 && (
-              <li className="text-xs text-slate-400">هنوز استعلامی ثبت نشده است.</li>
+              <li className="text-xs text-ink/45">هنوز استعلامی ثبت نشده است.</li>
             )}
             {design.quotes.map((quote) => (
-              <li key={quote.id} className="rounded-xl bg-slate-50 px-3 py-2 text-xs">
-                <p className="font-bold text-slate-700">{quote.vendor}</p>
-                <p className="text-slate-500">{quote.contact} · {quote.status}</p>
+              <li key={quote.id} className="rounded-xl bg-plaster-50 px-3 py-2 text-xs">
+                <p className="font-bold text-ink-soft">{quote.vendor}</p>
+                <p className="text-ink/60">{quote.contact} · {quote.status}</p>
               </li>
             ))}
           </ul>
         </section>
       </div>
 
-      <section className="rounded-[1.75rem] border border-slate-100 bg-white p-6 shadow-lg shadow-slate-200/50">
+      <section className="rounded-3xl border border-ink/10 bg-white p-6 shadow-card">
         <h2 className="text-lg font-black">مقایسهٔ سه مسیر</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-ink/15 text-ink/60">
                 <th scope="col" className="py-2 text-right">دسته</th>
                 {design.scenarios.map((scenario) => (
                   <th key={scenario.id} scope="col" className="py-2 text-left">
@@ -440,7 +440,7 @@ export function DesignWorkspace({ initialDesign, readOnly = false }: DesignWorks
             </thead>
             <tbody>
               {comparison.rows.map((row) => (
-                <tr key={row.category} className="border-b border-slate-100">
+                <tr key={row.category} className="border-b border-ink/10">
                   <th scope="row" className="py-2 text-right font-medium">{row.category}</th>
                   {design.scenarios.map((scenario) => (
                     <td key={scenario.id} className="py-2 text-left tabular-nums">

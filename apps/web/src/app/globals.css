@@ -2,12 +2,127 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  direction: rtl;
+/* وزیرمتن به‌صورت لوکال سرو می‌شود تا صفحه به CDN خارجی وابسته نباشد. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-body {
-  font-family: "Vazirmatn", system-ui, sans-serif;
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: "Vazirmatn", system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.9;
+    background-color: #fcfaf6;
+    color: #1d1a16;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: #d7ece8;
+    color: #0f3835;
+  }
+
+  h1, h2, h3, h4 {
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  input, select, textarea, button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2a8277;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-4xl border border-ink/10 bg-white shadow-card;
+  }
+
+  .card-flat {
+    @apply rounded-3xl border border-ink/10 bg-white;
+  }
+
+  .eyebrow {
+    @apply text-xs font-extrabold text-clay-600;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-extrabold text-plaster-50 transition hover:bg-tile-700 disabled:cursor-wait disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-6 py-3.5 text-sm font-extrabold text-ink transition hover:border-tile-500 hover:text-tile-700;
+  }
+
+  .field {
+    @apply mt-2 w-full rounded-2xl border border-ink/15 bg-plaster-50 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-tile-500 focus:bg-white focus:ring-4 focus:ring-tile-100;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-plaster-100 px-3 py-1 text-[11px] font-bold text-ink-soft;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* نقش‌مایهٔ هندسی کم‌رنگ الهامگرفته از کاشی‌کاری؛ فقط پس‌زمینه، بدون شلوغی. */
+  .tile-motif {
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(21, 85, 79, 0.16) 1px, transparent 0),
+      linear-gradient(135deg, rgba(21, 85, 79, 0.05) 25%, transparent 25%, transparent 50%, rgba(21, 85, 79, 0.05) 50%, rgba(21, 85, 79, 0.05) 75%, transparent 75%);
+    background-size: 22px 22px, 44px 44px;
+  }
 }
 
 @media print {
