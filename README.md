@@ -121,6 +121,17 @@ volumeهای `postgres-data` و `uploads-data` مستقل از عمر container 
 
 اگر سرویس backend شما unhealthy می‌شود، اول `docker compose logs --tail=200 migrate web` را بخوانید؛ شایع‌ترین علت، نامعتبر بودن `DATABASE_URL` یا اجرا نشدن migration پیش از بالا آمدن اپ است.
 
+اگر `migrate` با `exit 1` تمام می‌شود، علت را فقط از لاگ همان سرویس بخوانید:
+
+```bash
+docker compose logs --tail=100 migrate
+```
+
+- `P1000` یا `Authentication failed`: رمز volume با `.env` یکی نیست؛ بخش بعدی را ببینید.
+- هر خطای SQL دیگر: متن کامل migration و خط مربوط را نگه دارید. `migration_lock.toml` باید در `apps/web/prisma/migrations/` و همراه migrationها commit شده باشد.
+
+`npm run docker:up` پیش از بیلد، رمز volume قدیمی را همگام می‌کند؛ اگر مستقیم `docker compose up -d --build` اجرا می‌کنید، ابتدا `npm run docker:sync-db-password` را اجرا کنید.
+
 ### خطای `P1000` یا «رمز دیتابیس نامعتبر است»
 
 PostgreSQL مقدار `POSTGRES_PASSWORD` را فقط هنگام **اولین ساخت** دادهٔ خالی اعمال می‌کند. اگر volume `postgres-data` از قبل با رمز دیگری ساخته شده باشد، تغییر `.env` رمز داخل دیتابیس را عوض نمی‌کند. برای همگام‌سازی بدون حذف داده:
