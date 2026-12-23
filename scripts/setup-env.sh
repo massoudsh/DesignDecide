@@ -35,7 +35,7 @@ fi
 
 # A stale shell value would silently override the .env Compose reads.
 for key in POSTGRES_PASSWORD DATABASE_URL; do
-  if [ -n "${!key-}" ]; then
+  if [ -n "$(_env_shell_value "$key")" ]; then
     printf '%s is set in the current shell and overrides .env for docker compose.\n' "$key" >&2
     printf 'Run: unset %s   (then re-run this script)\n' "$key" >&2
     exit 1

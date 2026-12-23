@@ -153,6 +153,8 @@ npm run docker:sync-db-password -- --diagnose
 
 اگر `POSTGRES_PASSWORD is empty or missing` دیدید، یعنی نه در شل و نه در `.env` مقدار دارد. در این حالت `.env` را با `npm run docker:setup -- --force` بازسازی کنید و مطمئن شوید متغیر کهنه‌ای در شل تنظیم نکرده‌اید (`unset POSTGRES_PASSWORD DATABASE_URL`).
 
+اسکریپت‌ها با bash 3.2 و awk سیستم macOS هم سازگارند و به افزونه‌های مخصوص GNU sed وابسته نیستند؛ روی macOS و لینوکس یک رفتار دارند.
+
 ## لایسنس
 
 Apache License 2.0 — جزئیات در [LICENSE](./LICENSE).
