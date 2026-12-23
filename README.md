@@ -117,6 +117,14 @@ docker compose up -d --no-deps web
 
 اپ با Node.js 22 و کاربر غیر root اجرا می‌شود؛ health check آن `/api/health` است. پورت پیش‌فرض فقط روی loopback سرور منتشر می‌شود؛ برای انتشار عمومی، reverse proxy دارای HTTPS را به پورت `3000` متصل کنید. اگر سرویس قبلی همین پورت را گرفته است، `WEB_PORT` را تغییر دهید و سرویس قبلی را بدون برنامهٔ انتقال متوقف نکنید.
 
+`npm run docker:up` پیش از build پورت مقصد را بررسی می‌کند. اگر پورت را کانتینر دیگری گرفته باشد (مثلاً `Bind for 0.0.0.0:3000 failed: port is already allocated`)، با پیام روشن و نام آن کانتینر متوقف می‌شود. راه‌حل: پورت دیگری بدهید:
+
+```bash
+WEB_PORT=3001 npm run docker:up
+```
+
+یا `WEB_PORT=3001` را در `.env` بگذارید و `docker compose up -d` را اجرا کنید.
+
 volumeهای `postgres-data` و `uploads-data` مستقل از عمر container هستند. برای دادهٔ production backup جدا داشته باشید؛ از `docker compose down -v` استفاده نکنید مگر با قصد حذف کامل داده‌ها. PostgreSQL هیچ پورت عمومی منتشر نمی‌کند. فایل‌های محیطی، پیوست‌ها و ابزارهای توسعه از build context حذف شده‌اند.
 
 اگر سرویس backend شما unhealthy می‌شود، اول `docker compose logs --tail=200 migrate web` را بخوانید؛ شایع‌ترین علت، نامعتبر بودن `DATABASE_URL` یا اجرا نشدن migration پیش از بالا آمدن اپ است.
