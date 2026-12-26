@@ -1,9 +1,9 @@
-import type { CatalogProduct } from "@/lib/types";
+import type { BudgetTier, CatalogProduct } from "@/lib/types";
 
 // کاتالوگ seed فاز ۱ — نمونه‌ی محدود برای تست جریان تطبیق کالا و تخمین قیمت.
 // در فاز ۲ این داده باید از دیتابیس واقعی تأمین‌کنندگان (اتصال API فروشگاه‌ها) بیاید.
 // نام تأمین‌کنندگان عمداً «نمونه» است و ادعای دادهٔ واقعی بازار را ندارد.
-export const seedCatalog: CatalogProduct[] = [
+const baseSeedCatalog: CatalogProduct[] = [
   {
     id: "sofa-eco-1",
     name: "مبل راحتی دو نفره پارچه‌ای",
@@ -229,6 +229,86 @@ export const seedCatalog: CatalogProduct[] = [
     stockCity: "تهران",
     priceUpdatedAt: "2026-11-08",
   },
+];
+
+type SupplementRow = readonly [
+  id: string,
+  name: string,
+  category: string,
+  tier: BudgetTier,
+  priceToman: number,
+  styles: readonly string[],
+  stockCity?: string,
+];
+
+// تنوع نمونه برای هر دسته/تیر؛ قیمت‌ها illustrative هستند و قیمت فروشگاه واقعی نیستند.
+const supplementRows: readonly SupplementRow[] = [
+  ["sofa-eco-classic", "میز ناهارخوری چهارنفره اقتصادی", "مبلمان", "ECONOMIC", 9_800_000, ["کلاسیک"]],
+  ["sofa-eco-scandi", "مبل تخت‌خواب‌شو جمع‌وجور", "مبلمان", "ECONOMIC", 11_500_000, ["اسکاندیناوی"]],
+  ["sofa-std-classic", "ست مبل هفت‌نفره پارچه‌ای", "مبلمان", "STANDARD", 28_000_000, ["کلاسیک"]],
+  ["sofa-std-luxe", "مبل راحتی چوب‌راش با پارچه وارداتی", "مبلمان", "STANDARD", 34_000_000, ["لوکس"]],
+  ["sofa-prm-modern", "ست نشیمن چرمی با طراحی مدرن", "مبلمان", "PREMIUM", 78_000_000, ["مدرن"]],
+  ["sofa-prm-scandi", "ست نشیمن سفارشی چوب طبیعی", "مبلمان", "PREMIUM", 95_000_000, ["اسکاندیناوی"]],
+  ["rug-eco-classic", "فرش ماشینی کلاسیک شش‌متری", "فرش", "ECONOMIC", 5_300_000, ["کلاسیک"]],
+  ["rug-eco-scandi", "فرش ساده قابل‌شست‌وشو شش‌متری", "فرش", "ECONOMIC", 4_800_000, ["اسکاندیناوی"]],
+  ["rug-std-classic", "فرش ماشینی برجسته نه‌متری", "فرش", "STANDARD", 13_500_000, ["کلاسیک"]],
+  ["rug-std-luxe", "فرش دست‌بافت‌نما با تراکم بالا", "فرش", "STANDARD", 15_500_000, ["لوکس"]],
+  ["rug-prm-modern", "فرش دست‌بافت مدرن نه‌متری", "فرش", "PREMIUM", 57_000_000, ["مدرن"]],
+  ["rug-prm-scandi", "فرش دست‌بافت پشمی سفارشی", "فرش", "PREMIUM", 63_000_000, ["اسکاندیناوی"], "اصفهان"],
+  ["light-eco-modern", "چراغ خطی LED روکار", "نورپردازی", "ECONOMIC", 1_800_000, ["مدرن"]],
+  ["light-eco-classic", "آباژور ایستاده اقتصادی", "نورپردازی", "ECONOMIC", 2_700_000, ["کلاسیک"]],
+  ["light-std-classic", "ست چراغ دیواری و سقفی", "نورپردازی", "STANDARD", 5_100_000, ["کلاسیک"]],
+  ["light-std-luxe", "چراغ آویز چندشاخه دکوراتیو", "نورپردازی", "STANDARD", 7_200_000, ["لوکس"]],
+  ["light-prm-modern", "ریل هوشمند نورپردازی چندمداره", "نورپردازی", "PREMIUM", 22_000_000, ["مدرن"]],
+  ["light-prm-scandi", "ست روشنایی طراحی‌شده سفارشی", "نورپردازی", "PREMIUM", 24_000_000, ["اسکاندیناوی"]],
+  ["curtain-eco-modern", "پرده پانچ حریر و آستر", "پرده", "ECONOMIC", 2_600_000, ["مدرن"]],
+  ["curtain-eco-classic", "پرده کتان ساده آماده", "پرده", "ECONOMIC", 3_600_000, ["کلاسیک"]],
+  ["curtain-std-classic", "پرده دولایه مخمل و حریر", "پرده", "STANDARD", 6_400_000, ["کلاسیک"]],
+  ["curtain-std-luxe", "پرده کتان با دوخت سفارشی", "پرده", "STANDARD", 8_500_000, ["لوکس"]],
+  ["curtain-prm-classic", "پرده مخمل تمام‌قد با آستر", "پرده", "PREMIUM", 18_500_000, ["کلاسیک"]],
+  ["curtain-prm-scandi", "پرده لینن وارداتی سفارشی", "پرده", "PREMIUM", 22_500_000, ["اسکاندیناوی"]],
+  ["deco-eco-modern", "آینه و شلف دیواری اقتصادی", "دکور", "ECONOMIC", 2_100_000, ["مدرن"]],
+  ["deco-eco-classic", "ست گلدان و قاب دیواری", "دکور", "ECONOMIC", 2_500_000, ["کلاسیک"]],
+  ["deco-std-scandi", "میز عسلی و اکسسوری چوبی", "دکور", "STANDARD", 4_400_000, ["اسکاندیناوی"]],
+  ["deco-std-classic", "تابلو و آینه دکوراتیو ست‌شده", "دکور", "STANDARD", 5_000_000, ["کلاسیک"]],
+  ["deco-prm-modern", "مجسمه و اکسسوری هنری مدرن", "دکور", "PREMIUM", 11_500_000, ["مدرن"]],
+  ["deco-prm-scandi", "میز کنسول و اکسسوری سفارشی", "دکور", "PREMIUM", 14_500_000, ["اسکاندیناوی"]],
+];
+
+function makeSupplementProduct(row: SupplementRow): CatalogProduct {
+  const [id, name, category, tier, priceToman, styles, stockCity = "تهران"] = row;
+  const vendor = category === "پرده" || category === "نورپردازی"
+    ? "نمونه — روشنایی و پرده"
+    : "نمونه — خانه و مبلمان";
+  const dimensions: Record<string, [number, number]> = {
+    مبلمان: [200, 100],
+    فرش: [200, 300],
+    نورپردازی: [60, 60],
+    پرده: [300, 10],
+    دکور: [100, 25],
+  };
+  const [widthCm, depthCm] = dimensions[category] ?? [100, 50];
+
+  return {
+    id,
+    name,
+    category,
+    tier,
+    priceToman,
+    vendor,
+    availability: tier === "PREMIUM" ? "order" : "in_stock",
+    leadTimeDays: tier === "ECONOMIC" ? 5 : tier === "STANDARD" ? 14 : 30,
+    styles: [...styles],
+    widthCm,
+    depthCm,
+    stockCity,
+    priceUpdatedAt: "2026-12-20",
+  };
+}
+
+export const seedCatalog: CatalogProduct[] = [
+  ...baseSeedCatalog,
+  ...supplementRows.map(makeSupplementProduct),
 ];
 
 export function findProductsByCategory(

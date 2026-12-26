@@ -18,19 +18,29 @@ describe("catalog matching", () => {
   it("returns products only for the requested category and tier", () => {
     const products = findProductsByCategory("مبلمان", "STANDARD");
 
-    expect(products).toHaveLength(1);
-    expect(products[0]).toMatchObject({
+    expect(products).toHaveLength(3);
+    expect(products).toContainEqual(expect.objectContaining({
       id: "sofa-std-1",
       category: "مبلمان",
       tier: "STANDARD",
-    });
+    }));
   });
 
   it("returns an empty list when no matching product exists", () => {
-    expect(findProductsByCategory("مبلمان", "PREMIUM")).toEqual([
-      expect.objectContaining({ id: "sofa-prm-1" }),
-    ]);
+    expect(findProductsByCategory("مبلمان", "PREMIUM")).toContainEqual(
+      expect.objectContaining({ id: "sofa-prm-1" })
+    );
     expect(findProductsByCategory("ناموجود", "ECONOMIC")).toEqual([]);
+  });
+
+  it.each([
+    ["مبلمان", "ECONOMIC"], ["مبلمان", "STANDARD"], ["مبلمان", "PREMIUM"],
+    ["فرش", "ECONOMIC"], ["فرش", "STANDARD"], ["فرش", "PREMIUM"],
+    ["نورپردازی", "ECONOMIC"], ["نورپردازی", "STANDARD"], ["نورپردازی", "PREMIUM"],
+    ["پرده", "ECONOMIC"], ["پرده", "STANDARD"], ["پرده", "PREMIUM"],
+    ["دکور", "ECONOMIC"], ["دکور", "STANDARD"], ["دکور", "PREMIUM"],
+  ] as const)("keeps at least three catalog choices for %s / %s", (category, tier) => {
+    expect(findProductsByCategory(category, tier)).toHaveLength(3);
   });
 });
 
@@ -55,6 +65,22 @@ describe("scenario generation", () => {
     const scenario = await generateScenario(baseInput);
 
     expect(scenario.items.every((item) => item.quantity === 1)).toBe(true);
+    expect(scenario.estimatedCostToman).toBe(
+      scenario.items.reduce(
+        (total, item) => total + (item.product?.priceToman ?? 0) * item.quantity,
+        0
+      )
+    );
+  });
+
+  it("prefers a style-compatible product and includes its price in the estimate", async () => {
+    const scenario = await generateScenario({
+      ...baseInput,
+      preference: { ...baseInput.preference, budgetTier: "PREMIUM", styleTags: ["مدرن"] },
+    });
+    const sofa = scenario.items.find((item) => item.category === "مبلمان");
+
+    expect(sofa?.product?.id).toBe("sofa-prm-modern");
     expect(scenario.estimatedCostToman).toBe(
       scenario.items.reduce(
         (total, item) => total + (item.product?.priceToman ?? 0) * item.quantity,
